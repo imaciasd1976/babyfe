@@ -560,7 +560,7 @@ textarea{resize:none;font-family:inherit}
   </div>
 
   <div id="s-finanzas" class="screen">
-    <div style="font-size:9px;color:var(--text-secondary);text-align:right">Version v47</div>
+    <div style="font-size:9px;color:var(--text-secondary);text-align:right">Version v49</div>
     <div class="fr" style="align-items:flex-end">
       <div class="fg"><div class="fl">Saldos al</div><input type="date" id="f-corte"></div>
       <button class="add-btn" onclick="finRender()"><i class="ti ti-search"></i>Consultar</button>
@@ -623,8 +623,10 @@ textarea{resize:none;font-family:inherit}
       <div class="slabel" style="margin:0">Impresion de etiquetas (este dispositivo)</div>
       <div class="fg"><div class="fl">Modo</div><select id="etq-modo"><option value="A4">Hoja A4 (4 x 10 etiquetas)</option><option value="ROLLO">Rollo termico (una etiqueta por pagina)</option></select></div>
       <div class="fr"><div class="fg"><div class="fl">Ancho de etiqueta (mm)</div><input type="number" id="etq-w" value="50"></div><div class="fg"><div class="fl">Alto de etiqueta (mm)</div><input type="number" id="etq-h" value="30"></div></div>
+      <div class="fg"><div class="fl">Ancho que imprime la impresora (mm, opcional)</div><input type="number" id="etq-ap" placeholder="Ej: 48 en impresoras de 2 pulgadas"></div>
       <label style="font-size:11px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="etq-auto" style="width:auto"> No preguntar: imprimir siempre en rollo al ingresar productos (solo rollo)</label>
       <div class="fr"><button class="sec-btn" onclick="etqGuardarUI()">Guardar</button><button class="sec-btn" onclick="etqPrueba()">Etiqueta de prueba</button></div>
+      <button class="sec-btn" onclick="etqCalibracion()">Etiqueta de calibraci&oacute;n (marco y regla)</button>
     </div>
     <div class="slabel">Gestión de PINs</div>
     <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:11px;display:flex;flex-direction:column;gap:8px">
@@ -4285,7 +4287,7 @@ function fHora(){const d=new Date();return d.getHours().toString().padStart(2,'0
 function esc(s){return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function h(t,c,x,st){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;if(st)e.style.cssText=st;return e;}
 
-console.log('BabyFe v47');
+console.log('BabyFe v49');
 const FIN_DESDE=20261001;
 let finErr=[];
 let finCtas=[],finMov=[],finPre=[],finPag=[],finVtas=[],finListo=false;
@@ -4815,16 +4817,16 @@ async function finExtractoExcel(){
 // ETIQUETAS: modo rollo termico e impresion automatica (configuracion por dispositivo)
 // ===================================================
 function etqCfg(){
-  const d={modo:'A4',w:50,h:30,auto:false};
+  const d={modo:'A4',w:50,h:30,ap:0,auto:false};
   try{return Object.assign(d,JSON.parse(localStorage.getItem('etqCfg')||'{}'));}catch(e){return d;}
 }
 function etqCargarUI(){
   const c=etqCfg(),g=id=>document.getElementById(id); if(!g('etq-modo')) return;
-  g('etq-modo').value=c.modo; g('etq-w').value=c.w; g('etq-h').value=c.h; g('etq-auto').checked=!!c.auto&&c.modo==='ROLLO';
+  g('etq-modo').value=c.modo; g('etq-w').value=c.w; g('etq-h').value=c.h; g('etq-ap').value=c.ap>0?c.ap:''; g('etq-auto').checked=!!c.auto&&c.modo==='ROLLO';
 }
 function etqLeerUI(){
   const g=id=>document.getElementById(id),modo=g('etq-modo').value;
-  return {modo:modo,w:parseFloat(g('etq-w').value)||50,h:parseFloat(g('etq-h').value)||30,auto:modo==='ROLLO'&&g('etq-auto').checked};
+  return {modo:modo,w:parseFloat(g('etq-w').value)||50,h:parseFloat(g('etq-h').value)||30,ap:parseFloat(g('etq-ap').value)||0,auto:modo==='ROLLO'&&g('etq-auto').checked};
 }
 function etqGuardarUI(){
   const c=etqLeerUI();
@@ -4839,7 +4841,7 @@ function etqUnoHTML(p){
   return '<div class="etq"><div class="r1"><b>'+esc(nombre)+'</b></div><div class="r2">'+esc(marca)+'</div><div class="r3"><div class="r3l">'+esc(genero)+'</div><div class="r3c"><svg class="bcsvg" data-id="'+esc(p.id)+'"></svg><div class="cid">'+esc(p.id)+'</div></div><div class="r3r">'+esc(talla)+'</div><div class="r3p">'+precio+'</div></div>'+(caract?'<div class="r4">'+esc(caract)+'</div>':'')+'</div>';
 }
 function etqRolloHTML(items,cfg){
-  const c=cfg||etqCfg(),k=Math.min(c.w/47,c.h/27),dx=Math.max(0,(c.w-47*k)/2),dy=Math.max(0,(c.h-27*k)/2);
+  const c=cfg||etqCfg(),ap=(c.ap>0&&c.ap<c.w)?c.ap:c.w,k=Math.min(ap/47,c.h/27),dx=Math.max(0,(c.w-47*k)/2),dy=Math.max(0,(c.h-27*k)/2);
   let pages='';
   items.forEach(it=>{for(let i=0;i<it.qty;i++) pages+='<div class="pg"><div class="in">'+etqUnoHTML(it.p)+'</div></div>';});
   const css='*{margin:0;padding:0;box-sizing:border-box}html,body{background:#fff}body{font-family:Arial,sans-serif}'
@@ -4879,6 +4881,17 @@ function etqPrueba(){
   const cfg=etqLeerUI(),p=inventario[0]||{id:'BF000',nombre:'Producto de prueba',marca:'Marca',genero:'Unisex',talla:'M',precio:9.99,caract:''};
   const w=window.open('','_blank'); if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}
   etqRolloEscribir(w,[{p:p,qty:1}],cfg);
+}
+function etqCalibracion(){
+  const cfg=etqLeerUI(),p=inventario[0]||{id:'BF000',nombre:'Producto de prueba',marca:'Marca',genero:'Unisex',talla:'M',precio:9.99,caract:''};
+  const w=window.open('','_blank'); if(!w){alert('Permite las ventanas emergentes para imprimir.');return;}
+  let html=etqRolloHTML([{p:p,qty:1}],cfg),ticks='';
+  for(let x=5;x<cfg.w;x+=5){ticks+='<div class="tk" style="left:'+x+'mm;top:0.4mm;width:0.25mm;height:'+(x%10===0?2.6:1.5)+'mm"></div>';}
+  for(let y=5;y<cfg.h;y+=5){ticks+='<div class="tk" style="top:'+y+'mm;left:0.4mm;height:0.25mm;width:'+(y%10===0?2.6:1.5)+'mm"></div>';}
+  const p1='<div class="pg"><div class="ct">CALIBRACION<br>'+cfg.w+' x '+cfg.h+' mm<br>'+(cfg.ap>0?'imprime '+cfg.ap+' mm<br>':'')+'Marco completo = OK</div>'+ticks+'</div>';
+  const css='.pg::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:0.4mm solid #000}.tk{position:absolute;background:#000}.ct{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:7pt;font-weight:700;line-height:1.35}';
+  html=html.replace('</style>',css+'</style>').replace('<body>','<body>'+p1);
+  w.document.open(); w.document.write(html); w.document.close();
 }
 etqCargarUI();
 
