@@ -560,7 +560,7 @@ textarea{resize:none;font-family:inherit}
   </div>
 
   <div id="s-finanzas" class="screen">
-    <div style="font-size:9px;color:var(--text-secondary);text-align:right">Version v51</div>
+    <div style="font-size:9px;color:var(--text-secondary);text-align:right">Version v52</div>
     <div class="fr" style="align-items:flex-end">
       <div class="fg"><div class="fl">Saldos al</div><input type="date" id="f-corte"></div>
       <button class="add-btn" onclick="finRender()"><i class="ti ti-search"></i>Consultar</button>
@@ -4288,7 +4288,7 @@ function fHora(){const d=new Date();return d.getHours().toString().padStart(2,'0
 function esc(s){return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function h(t,c,x,st){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;if(st)e.style.cssText=st;return e;}
 
-console.log('BabyFe v51');
+console.log('BabyFe v52');
 const FIN_DESDE=20261001;
 let finErr=[];
 let finCtas=[],finMov=[],finPre=[],finPag=[],finVtas=[],finListo=false;
@@ -4890,7 +4890,7 @@ function etqCalibracion(){
   for(let x=5;x<cfg.w;x+=5){ticks+='<div class="tk" style="left:'+x+'mm;top:0.4mm;width:0.25mm;height:'+(x%10===0?2.6:1.5)+'mm"></div>';}
   for(let y=5;y<cfg.h;y+=5){ticks+='<div class="tk" style="top:'+y+'mm;left:0.4mm;height:0.25mm;width:'+(y%10===0?2.6:1.5)+'mm"></div>';}
   const mg=Math.min(Math.max(isNaN(cfg.mg)?1.5:cfg.mg,0),Math.min(cfg.w,cfg.h)/4);
-  const p1='<div class="pg"><div class="sz" style="left:'+mg+'mm;top:'+mg+'mm;right:'+mg+'mm;bottom:'+mg+'mm"></div><div class="ct">CALIBRACION<br>'+cfg.w+' x '+cfg.h+' mm<br>'+(cfg.ap>0?'imprime '+cfg.ap+' mm<br>':'')+'Marco y recuadro completos = OK</div>'+ticks+'</div>';
+  const p1='<div class="pg"><div class="sz" style="left:'+mg+'mm;top:'+mg+'mm;right:'+mg+'mm;bottom:'+mg+'mm"></div><div class="ct">CALIBRACION<br>'+cfg.w+' x '+cfg.h+' mm<br>'+(cfg.ap>0?'imprime '+cfg.ap+' mm<br>':'')+'Recuadro punteado completo = OK<br>(el marco exterior puede perder 1 mm)</div>'+ticks+'</div>';
   const css='.pg::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:0.4mm solid #000}.tk{position:absolute;background:#000}.sz{position:absolute;border:0.25mm dashed #000}.ct{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:7pt;font-weight:700;line-height:1.35}';
   html=html.replace('</style>',css+'</style>').replace('<body>','<body>'+p1);
   w.document.open(); w.document.write(html); w.document.close();
